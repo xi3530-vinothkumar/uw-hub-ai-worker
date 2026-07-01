@@ -21,3 +21,4 @@ RABBITMQ_URL  = os.getenv(
 EX_TASKS, EX_RETRY, EX_DLX = "uw.tasks", "uw.retry", "uw.dlx"
 RK_TEXT, RK_VISION, RK_RESULT = "text", "vision", "result"
 Q_TASK_TEXT, Q_TASK_VISION = "queue.task.text", "queue.task.vision"
+Q_RESULT = "queue.result"
