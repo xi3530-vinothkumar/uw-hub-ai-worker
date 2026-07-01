@@ -30,7 +30,26 @@ def vision(system: str, user: str, image_b64: str, model: str = config.MODEL_VIS
     return resp.response
 
 
-def complete_json(system: str, user: str, model: str = config.MODEL_TEXT) -> str:
-    """Request JSON output; callers should still validate/strip fences (C1/C3)."""
-    resp = complete(system, user + "\nReturn ONLY valid JSON.", model)
-    return resp
+import json
+import re
+
+
+def _strip_fences(text: str) -> str:
+    text = text.strip()
+    text = re.sub(r"^```(?:json)?\s*", "", text)
+    text = re.sub(r"\s*```$", "", text)
+    return text.strip()
+
+
+def complete_json(system: str, user: str, model: str = config.MODEL_TEXT) -> dict:
+    """Request JSON output with fence-stripping and one stricter retry on parse failure."""
+    raw = complete(system, user, model)
+    try:
+        return json.loads(_strip_fences(raw))
+    except json.JSONDecodeError:
+        raw2 = complete(
+            system,
+            user + "\nReturn ONLY a valid JSON object. No markdown, no explanation.",
+            model,
+        )
+        return json.loads(_strip_fences(raw2))
