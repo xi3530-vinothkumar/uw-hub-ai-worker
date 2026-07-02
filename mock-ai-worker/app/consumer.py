@@ -145,10 +145,20 @@ async def connect() -> AbstractChannel:
 
 async def run() -> None:
     """Start the consumer loop on both task queues. Blocks until cancelled."""
-    channel = await connect()
-
-    text_queue = await channel.declare_queue(config.Q_TASK_TEXT, durable=True, passive=True)
-    vision_queue = await channel.declare_queue(config.Q_TASK_VISION, durable=True, passive=True)
+    # Retry loop: backend declares the queues on startup; the worker may start
+    # before the backend is ready, so we wait up to 30 s for the queues to appear.
+    for attempt in range(10):
+        try:
+            channel = await connect()
+            text_queue = await channel.declare_queue(config.Q_TASK_TEXT, durable=True, passive=True)
+            vision_queue = await channel.declare_queue(config.Q_TASK_VISION, durable=True, passive=True)
+            break
+        except Exception as exc:
+            logger.warning("Queue not ready yet (attempt %d/10): %s — retrying in 3s", attempt + 1, exc)
+            await asyncio.sleep(3)
+    else:
+        logger.error("Queues never became available after 10 attempts — consumer not started")
+        return
 
     await text_queue.consume(lambda msg: asyncio.ensure_future(_on_message(msg, channel)))
     await vision_queue.consume(lambda msg: asyncio.ensure_future(_on_message(msg, channel)))
