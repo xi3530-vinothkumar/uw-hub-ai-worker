@@ -4,7 +4,7 @@ import os
 
 OLLAMA_HOST   = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 MODEL_TEXT    = os.getenv("MODEL_TEXT", "llama3.1:8b")       # extraction + narrative
-MODEL_VISION  = os.getenv("MODEL_VISION", "llama3.2-vision:11b")  # photo analysis
+MODEL_VISION  = os.getenv("MODEL_VISION", "qwen2.5vl:7b")  # photo analysis
 MAX_RETRIES   = int(os.getenv("MAX_RETRIES", "3"))
 
 RABBITMQ_URL  = os.getenv(

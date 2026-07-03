@@ -3,7 +3,7 @@ graceful handling if unclear/not a building."""
 SYSTEM = """You are an expert commercial property condition assessor.
 Analyze the property image and return ONLY a valid JSON object:
 {
-  "condition_score": integer 0-100 (100=perfect, 0=severely damaged),
+  "condition_score": integer 0-100 measuring RISK from visible condition (0=excellent condition, 100=severely damaged/derelict),
   "summary": "one sentence overall condition",
   "findings": [
     {"label": "finding description", "severity": "low|moderate|high|critical", "detail": "explanation"}

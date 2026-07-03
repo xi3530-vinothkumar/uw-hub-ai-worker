@@ -7,7 +7,7 @@ client = TestClient(app)
 
 def test_health_all_models_available():
     mock_models = MagicMock()
-    mock_models.models = [MagicMock(model="llama3.1:8b"), MagicMock(model="llama3.2-vision:11b")]
+    mock_models.models = [MagicMock(model="llama3.1:8b"), MagicMock(model="qwen2.5vl:7b")]
     with patch("ollama.list", return_value=mock_models):
         resp = client.get("/health")
     assert resp.status_code == 200
