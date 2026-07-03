@@ -10,6 +10,11 @@ def handle(payload: dict) -> dict:
     if not image_b64:
         raise ValueError("imageBase64 required")
 
+    # Tolerate a full data URI (data:image/png;base64,<payload>) — Ollama
+    # accepts only the raw base64 payload.
+    if image_b64.startswith("data:") and "," in image_b64:
+        image_b64 = image_b64.split(",", 1)[1]
+
     raw = llm_vision(SYSTEM, "Analyze this property image.", image_b64)
 
     try:
@@ -33,5 +38,11 @@ def handle(payload: dict) -> dict:
         result["condition_score"] = None
     if "summary" not in result:
         result["summary"] = "Unable to assess"
+
+    # Contract with the Java orchestrator (handleVisionResult): the result must
+    # echo the task's photoId so the photo row can be matched, and the score is
+    # read from the camelCase key.
+    result["photoId"] = payload.get("photoId", "")
+    result["conditionScore"] = result.get("condition_score")
 
     return result
