@@ -21,12 +21,14 @@ def _ollama_models() -> list[str]:
 
 
 def complete(system: str, user: str, model: str = config.MODEL_TEXT) -> str:
-    resp = ollama.generate(model=model, prompt=user, system=system)
+    resp = ollama.generate(model=model, prompt=user, system=system,
+                           options={"num_ctx": config.NUM_CTX})
     return resp.response
 
 
 def vision(system: str, user: str, image_b64: str, model: str = config.MODEL_VISION) -> str:
-    resp = ollama.generate(model=model, prompt=user, system=system, images=[image_b64])
+    resp = ollama.generate(model=model, prompt=user, system=system, images=[image_b64],
+                           options={"num_ctx": config.NUM_CTX})
     return resp.response
 
 
